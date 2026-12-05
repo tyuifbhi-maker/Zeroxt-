@@ -16,7 +16,11 @@
     .tab-btn { padding: 9px 4px; border: none; border-radius: 8px; background: transparent; color: #94a3b8; font-size: 12px; font-weight: 600; cursor: pointer; }
     .tab-btn.active { background: #2563eb; color: #fff; }
     label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 5px; }
-    input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 14px; margin-bottom: 12px; outline: none; }
+    input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 14px; outline: none; }
+    input:focus { border-color: #3b82f6; }
+    .pass-wrap { position: relative; display: flex; align-items: center; margin-bottom: 12px; }
+    .pass-wrap input { margin-bottom: 0; padding-right: 68px; }
+    .eye-btn { position: absolute; right: 8px; background: #334155; color: #f8fafc; border: none; border-radius: 6px; padding: 5px 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .btn { padding: 8px 11px; border: none; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .btn-blue { background: #2563eb; color: #fff; width: 100%; padding: 12px; font-size: 14px; }
     .btn-green { background: #16a34a; color: #fff; }
@@ -43,8 +47,11 @@
     <!-- Login -->
     <div class="card" id="loginBox">
       <h3 style="margin-bottom:12px;">অ্যাডমিন লগইন</h3>
-      <label>অ্যাডমিন পাসওয়ার্ড</label>
-      <input type="password" id="passInput" placeholder="পাসওয়ার্ড দিন (admin123)" />
+      <label>অ্যাডমিন পাসওয়ার্ড</label>
+      <div class="pass-wrap">
+        <input type="password" id="passInput" placeholder="পাসওয়ার্ড লিখুন" />
+        <button type="button" class="eye-btn" id="toggleLoginPassBtn" onclick="togglePassVisibility('passInput', 'toggleLoginPassBtn')">দেখুন</button>
+      </div>
       <button class="btn btn-blue" onclick="loginAdmin()">প্রবেশ করুন</button>
       <div class="msg" id="loginErr" style="color:#f87171;"></div>
     </div>
@@ -79,17 +86,20 @@
       <div class="card hidden" id="tabSettings">
         <h3 style="margin-bottom:10px;">অ্যাপ সেটিংস</h3>
         <label>পেমেন্ট নম্বর (অ্যাক্টিভেশনের জন্য)</label>
-        <input type="text" id="setPayNum" />
+        <input type="text" id="setPayNum" style="margin-bottom:12px;" />
         <label>রেজিস্ট্রেশন বোনাস (৳)</label>
-        <input type="number" id="setRegBonus" />
+        <input type="number" id="setRegBonus" style="margin-bottom:12px;" />
         <label>রেফারেল বোনাস (৳)</label>
-        <input type="number" id="setRefBonus" />
+        <input type="number" id="setRefBonus" style="margin-bottom:12px;" />
         <label>প্রতি অ্যাড ইনকাম (৳)</label>
-        <input type="number" id="setAdReward" />
+        <input type="number" id="setAdReward" style="margin-bottom:12px;" />
         <label>দৈনিক সর্বোচ্চ অ্যাড লিমিট</label>
-        <input type="number" id="setAdLimit" />
-        <label>নতুন অ্যাডমিন পাসওয়ার্ড</label>
-        <input type="text" id="setAdminPass" />
+        <input type="number" id="setAdLimit" style="margin-bottom:12px;" />
+        <label>অ্যাডমিন পাসওয়ার্ড</label>
+        <div class="pass-wrap">
+          <input type="password" id="setAdminPass" />
+          <button type="button" class="eye-btn" id="toggleSetPassBtn" onclick="togglePassVisibility('setAdminPass', 'toggleSetPassBtn')">দেখুন</button>
+        </div>
         <button class="btn btn-blue" onclick="saveSettings()">সেটিংস সেভ করুন</button>
         <div class="msg" id="setMsg" style="color:#4ade80;"></div>
       </div>
@@ -107,7 +117,7 @@
       refBonus: 100,
       adReward: 25,
       dailyAdLimit: 10,
-      adminPass: "admin123"
+      adminPass: "tamim5532"
     };
 
     function getSettings() {
@@ -125,6 +135,18 @@
     }
     function saveWithdraws(w) { localStorage.setItem(WITHDRAWS_KEY, JSON.stringify(w)); }
 
+    function togglePassVisibility(inputId, btnId) {
+      const input = document.getElementById(inputId);
+      const btn = document.getElementById(btnId);
+      if (input.type === "password") {
+        input.type = "text";
+        btn.textContent = "লুকান";
+      } else {
+        input.type = "password";
+        btn.textContent = "দেখুন";
+      }
+    }
+
     function loginAdmin() {
       const pass = document.getElementById("passInput").value;
       const settings = getSettings();
@@ -134,7 +156,7 @@
         loadSettingsForm();
         renderAll();
       } else {
-        document.getElementById("loginErr").textContent = "ভুল পাসওয়ার্ড!";
+        document.getElementById("loginErr").textContent = "ভুল পাসওয়ার্ড!";
       }
     }
 
@@ -214,7 +236,7 @@
         refBonus: Number(document.getElementById("setRefBonus").value) || 100,
         adReward: Number(document.getElementById("setAdReward").value) || 25,
         dailyAdLimit: Number(document.getElementById("setAdLimit").value) || 10,
-        adminPass: document.getElementById("setAdminPass").value.trim() || "admin123"
+        adminPass: document.getElementById("setAdminPass").value.trim() || "tamim5532"
       };
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(updated));
       document.getElementById("setMsg").textContent = "সেটিংস সেভ হয়েছে!";
@@ -230,7 +252,6 @@
       document.getElementById("stActive").textContent = phones.filter(p => users[p].activated).length;
       document.getElementById("stPendingWd").textContent = withdraws.filter(w => w.status === "pending").length;
 
-      // Render Users
       const userListEl = document.getElementById("userList");
       if (phones.length === 0) {
         userListEl.innerHTML = "<p style='color:#94a3b8;font-size:13px;'>কোনো ইউজার নেই।</p>";
@@ -264,7 +285,6 @@
         }).join("");
       }
 
-      // Render Withdraws
       const wdEl = document.getElementById("withdrawList");
       if (withdraws.length === 0) {
         wdEl.innerHTML = "<p style='color:#94a3b8;font-size:13px;'>কোনো উইথড্র রিকোয়েস্ট নেই।</p>";
