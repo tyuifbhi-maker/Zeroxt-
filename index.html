@@ -20,6 +20,9 @@
     label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 5px; }
     input, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #ffffff; font-size: 14px; outline: none; }
     input:focus, select:focus { border-color: #3b82f6; }
+    .pass-wrap { position: relative; display: flex; align-items: center; }
+    .pass-wrap input { padding-right: 68px; }
+    .eye-btn { position: absolute; right: 8px; background: #334155; color: #f8fafc; border: none; border-radius: 6px; padding: 5px 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 6px; }
     .btn-primary { background: #2563eb; color: #ffffff; }
     .btn-green { background: #16a34a; color: #ffffff; }
@@ -34,6 +37,8 @@
     .stat-box span { display: block; font-size: 11px; color: #94a3b8; }
     .stat-box strong { font-size: 16px; color: #38bdf8; }
     .info-box { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; font-size: 13px; line-height: 1.5; margin-bottom: 12px; }
+    .pass-row { display: flex; justify-content: space-between; align-items: center; background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; }
+    .mini-btn { background: #334155; color: #f8fafc; border: none; border-radius: 6px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
     .timer-circle { text-align: center; background: #1e293b; padding: 16px; border-radius: 12px; margin: 10px 0; border: 1px solid #38bdf8; }
     .timer-num { font-size: 28px; font-weight: 800; color: #38bdf8; }
     .hist-item { background: #1e293b; padding: 10px; border-radius: 8px; margin-bottom: 8px; font-size: 13px; border: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
@@ -62,11 +67,17 @@
         </div>
         <div class="form-group">
           <label>পাসওয়ার্ড</label>
-          <input type="password" id="regPass" placeholder="পাসওয়ার্ড দিন" />
+          <div class="pass-wrap">
+            <input type="password" id="regPass" placeholder="পাসওয়ার্ড দিন" />
+            <button type="button" class="eye-btn" id="btnRegPass" onclick="togglePassVisibility('regPass', 'btnRegPass')">দেখুন</button>
+          </div>
         </div>
         <div class="form-group">
           <label>রি-পাসওয়ার্ড</label>
-          <input type="password" id="regRepass" placeholder="পাসওয়ার্ড আবার দিন" />
+          <div class="pass-wrap">
+            <input type="password" id="regRepass" placeholder="পাসওয়ার্ড আবার দিন" />
+            <button type="button" class="eye-btn" id="btnRegRepass" onclick="togglePassVisibility('regRepass', 'btnRegRepass')">দেখুন</button>
+          </div>
         </div>
         <div class="form-group">
           <label>রেফার কোড (ঐচ্ছিক)</label>
@@ -83,7 +94,10 @@
         </div>
         <div class="form-group">
           <label>পাসওয়ার্ড</label>
-          <input type="password" id="loginPass" placeholder="পাসওয়ার্ড লিখুন" />
+          <div class="pass-wrap">
+            <input type="password" id="loginPass" placeholder="পাসওয়ার্ড লিখুন" />
+            <button type="button" class="eye-btn" id="btnLoginPass" onclick="togglePassVisibility('loginPass', 'btnLoginPass')">দেখুন</button>
+          </div>
         </div>
         <button class="btn btn-primary" onclick="handleLogin()">লগইন করুন</button>
         <div class="msg" id="loginMsg"></div>
@@ -97,6 +111,14 @@
         <div class="stat-box"><span>আইডি স্ট্যাটাস</span><strong id="uStatus" style="color:#facc15;">পেন্ডিং</strong></div>
         <div class="stat-box"><span>আজকের অ্যাড</span><strong id="uAdsCount">0 / 10</strong></div>
         <div class="stat-box"><span>মোট রেফার</span><strong id="uRefCount">0 জন</strong></div>
+      </div>
+
+      <div class="pass-row">
+        <div>
+          <span style="color:#94a3b8;">আপনার পাসওয়ার্ড: </span>
+          <strong id="uPasswordDisplay" style="color:#38bdf8;">••••••</strong>
+        </div>
+        <button type="button" class="mini-btn" id="btnDashPass" onclick="toggleUserSavedPass()">দেখুন</button>
       </div>
 
       <div class="nav-tabs">
@@ -209,6 +231,8 @@
       dailyAdLimit: 10
     };
 
+    let showSavedPass = false;
+
     function getSettings() {
       try { return { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}) }; }
       catch { return DEFAULT_SETTINGS; }
@@ -223,6 +247,23 @@
       catch { return []; }
     }
     function saveWithdraws(w) { localStorage.setItem(WITHDRAWS_KEY, JSON.stringify(w)); }
+
+    function togglePassVisibility(inputId, btnId) {
+      const input = document.getElementById(inputId);
+      const btn = document.getElementById(btnId);
+      if (input.type === "password") {
+        input.type = "text";
+        btn.textContent = "লুকান";
+      } else {
+        input.type = "password";
+        btn.textContent = "দেখুন";
+      }
+    }
+
+    function toggleUserSavedPass() {
+      showSavedPass = !showSavedPass;
+      renderDashboard();
+    }
 
     function showMsg(id, text, isOk) {
       const el = document.getElementById(id);
@@ -283,6 +324,7 @@
 
       saveUsers(users);
       localStorage.setItem(SESSION_KEY, phone);
+      showSavedPass = false;
       renderDashboard();
     }
 
@@ -294,11 +336,13 @@
         return showMsg("loginMsg", "মোবাইল নম্বর অথবা পাসওয়ার্ড ভুল।", false);
       }
       localStorage.setItem(SESSION_KEY, phone);
+      showSavedPass = false;
       renderDashboard();
     }
 
     function handleLogout() {
       localStorage.removeItem(SESSION_KEY);
+      showSavedPass = false;
       renderDashboard();
     }
 
@@ -388,61 +432,4 @@
       const amount = Number(document.getElementById("withAmount").value);
 
       if (!user.activated) {
-        return showMsg("withMsg", "উইথড্র করতে হলে আগে ৳ ৫২৫ দিয়ে আইডি অ্যাক্টিভ করতে হবে।", false);
-      }
-      if (!/^01\d{9}$/.test(number)) {
-        return showMsg("withMsg", "সঠিক ১১ ডিজিটের রিসিভার নম্বর দিন।", false);
-      }
-      if (user.balance < amount) {
-        return showMsg("withMsg", "আপনার অ্যাকাউন্টে পর্যাপ্ত ব্যালেন্স নেই।", false);
-      }
-
-      user.balance -= amount;
-      saveUsers(users);
-
-      const withdraws = getWithdraws();
-      withdraws.unshift({
-        id: "WD" + Date.now(),
-        phone,
-        method,
-        number,
-        amount,
-        status: "pending",
-        time: new Date().toLocaleString("bn-BD")
-      });
-      saveWithdraws(withdraws);
-
-      showMsg("withMsg", `৳ ${amount} উইথড্র রিকোয়েস্ট সফলভাবে পাঠানো হয়েছে!`, true);
-      renderDashboard();
-    }
-
-    function renderDashboard() {
-      const phone = localStorage.getItem(SESSION_KEY);
-      const users = getUsers();
-      const user = phone && users[phone];
-      const settings = getSettings();
-
-      if (!user) {
-        document.getElementById("authCard").classList.remove("hidden");
-        document.getElementById("dashSection").classList.add("hidden");
-        document.getElementById("statusBadge").textContent = "গেস্ট মোড";
-        return;
-      }
-
-      if (user.lastAdDate !== todayStr()) {
-        user.adsWatched = 0;
-        user.lastAdDate = todayStr();
-        saveUsers(users);
-      }
-
-      document.getElementById("authCard").classList.add("hidden");
-      document.getElementById("dashSection").classList.remove("hidden");
-      document.getElementById("statusBadge").textContent = user.phone;
-
-      document.getElementById("uBalance").textContent = "৳ " + user.balance;
-      document.getElementById("uStatus").textContent = user.activated ? "অ্যাক্টিভেটেড" : "পেন্ডিং";
-      document.getElementById("uStatus").style.color = user.activated ? "#4ade80" : "#facc15";
-      document.getElementById("uAdsCount").textContent = `${user.adsWatched} / ${settings.dailyAdLimit}`;
-      document.getElementById("uRefCount").textContent = `${user.referrals || 0} জন`;
-      document.getElementById("myRefCode").textContent = user.phone;
-      doc
+        
