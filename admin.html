@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ZENOX - অ্যাডমিন প্যানেল</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background-color: #070d19; color: #f1f5f9; min-height: 100vh; padding: 14px; }
+    .container { max-width: 480px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .title { font-size: 20px; font-weight: 800; color: #38bdf8; }
+    .btn-back { padding: 7px 12px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #e2e8f0; font-size: 13px; text-decoration: none; }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #070d19; padding: 5px; border-radius: 10px; margin-bottom: 14px; border: 1px solid #1e293b; }
+    .tab-btn { padding: 9px 4px; border: none; border-radius: 8px; background: transparent; color: #94a3b8; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: #2563eb; color: #fff; }
+    label { display: block; font-size: 13px; color: #cbd5e1; margin-bottom: 5px; }
+    input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #fff; font-size: 14px; margin-bottom: 12px; outline: none; }
+    .btn { padding: 8px 11px; border: none; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-blue { background: #2563eb; color: #fff; width: 100%; padding: 12px; font-size: 14px; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-amber { background: #d97706; color: #fff; }
+    .btn-red { background: #dc2626; color: #fff; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: #1e293b; padding: 10px; border-radius: 10px; border: 1px solid #334155; }
+    .stat-box span { display: block; font-size: 11px; color: #94a3b8; }
+    .stat-box strong { font-size: 16px; color: #38bdf8; }
+    .item-box { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; margin-bottom: 10px; font-size: 13px; }
+    .item-top { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .hidden { display: none; }
+    .msg { font-size: 13px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title">ZENOX অ্যাডমিন প্যানেল</div>
+      <a href="./index.html" class="btn-back">ইউজার পেজ</a>
+    </div>
+
+    <!-- Login -->
+    <div class="card" id="loginBox">
+      <h3 style="margin-bottom:12px;">অ্যাডমিন লগইন</h3>
+      <label>অ্যাডমিন পাসওয়ার্ড</label>
+      <input type="password" id="passInput" placeholder="পাসওয়ার্ড দিন (admin123)" />
+      <button class="btn btn-blue" onclick="loginAdmin()">প্রবেশ করুন</button>
+      <div class="msg" id="loginErr" style="color:#f87171;"></div>
+    </div>
+
+    <!-- Panel -->
+    <div class="hidden" id="panelBox">
+      <div class="stats">
+        <div class="stat-box"><span>মোট ইউজার</span><strong id="stUsers">0</strong></div>
+        <div class="stat-box"><span>অ্যাক্টিভ ইউজার</span><strong id="stActive">0</strong></div>
+        <div class="stat-box"><span>পেন্ডিং উইথড্র</span><strong id="stPendingWd">0</strong></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tUsers" onclick="switchTab('users')">ইউজার ও অ্যাক্টিভেশন</button>
+        <button class="tab-btn" id="tWithdraws" onclick="switchTab('withdraws')">উইথড্র রিকোয়েস্ট</button>
+        <button class="tab-btn" id="tSettings" onclick="switchTab('settings')">সেটিংস</button>
+      </div>
+
+      <!-- Users Tab -->
+      <div class="card" id="tabUsers">
+        <h3 style="margin-bottom:10px;">ইউজার তালিকা</h3>
+        <div id="userList"></div>
+      </div>
+
+      <!-- Withdraws Tab -->
+      <div class="card hidden" id="tabWithdraws">
+        <h3 style="margin-bottom:10px;">উইথড্র রিকোয়েস্টসমূহ</h3>
+        <div id="withdrawList"></div>
+      </div>
+
+      <!-- Settings Tab -->
+      <div class="card hidden" id="tabSettings">
+        <h3 style="margin-bottom:10px;">অ্যাপ সেটিংস</h3>
+        <label>পেমেন্ট নম্বর (অ্যাক্টিভেশনের জন্য)</label>
+        <input type="text" id="setPayNum" />
+        <label>রেজিস্ট্রেশন বোনাস (৳)</label>
+        <input type="number" id="setRegBonus" />
+        <label>রেফারেল বোনাস (৳)</label>
+        <input type="number" id="setRefBonus" />
+        <label>প্রতি অ্যাড ইনকাম (৳)</label>
+        <input type="number" id="setAdReward" />
+        <label>দৈনিক সর্বোচ্চ অ্যাড লিমিট</label>
+        <input type="number" id="setAdLimit" />
+        <label>নতুন অ্যাডমিন পাসওয়ার্ড</label>
+        <input type="text" id="setAdminPass" />
+        <button class="btn btn-blue" onclick="saveSettings()">সেটিংস সেভ করুন</button>
+        <div class="msg" id="setMsg" style="color:#4ade80;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const USERS_KEY = "zenox_users_v2";
+    const WITHDRAWS_KEY = "zenox_withdraws_v2";
+    const SETTINGS_KEY = "zenox_settings_v2";
+
+    const DEFAULT_SETTINGS = {
+      paymentNumber: "01811228318",
+      regBonus: 500,
+      refBonus: 100,
+      adReward: 25,
+      dailyAdLimit: 10,
+      adminPass: "admin123"
+    };
+
+    function getSettings() {
+      try { return { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}) }; }
+      catch { return DEFAULT_SETTINGS; }
+    }
+    function getUsers() {
+      try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; }
+      catch { return {}; }
+    }
+    function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+    function getWithdraws() {
+      try { return JSON.parse(localStorage.getItem(WITHDRAWS_KEY)) || []; }
+      catch { return []; }
+    }
+    function saveWithdraws(w) { localStorage.setItem(WITHDRAWS_KEY, JSON.stringify(w)); }
+
+    function loginAdmin() {
+      const pass = document.getElementById("passInput").value;
+      const settings = getSettings();
+      if (pass === settings.adminPass) {
+        document.getElementById("loginBox").classList.add("hidden");
+        document.getElementById("panelBox").classList.remove("hidden");
+        loadSettingsForm();
+        renderAll();
+      } else {
+        document.getElementById("loginErr").textContent = "ভুল পাসওয়ার্ড!";
+      }
+    }
+
+    function switchTab(tab) {
+      ["users", "withdraws", "settings"].forEach(t => {
+        document.getElementById("t" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("active", t === tab);
+        document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
+      });
+      renderAll();
+    }
+
+    function approveActivation(phone) {
+      const users = getUsers();
+      if (!users[phone]) return;
+      users[phone].activated = true;
+      if (users[phone].actRequest) users[phone].actRequest.status = "approved";
+      saveUsers(users);
+      renderAll();
+    }
+
+    function toggleUserStatus(phone) {
+      const users = getUsers();
+      if (!users[phone]) return;
+      users[phone].activated = !users[phone].activated;
+      saveUsers(users);
+      renderAll();
+    }
+
+    function addBalance(phone) {
+      const amt = Number(prompt("কত টাকা যোগ বা বিয়োগ (যেমন -100) করবেন?"));
+      if (isNaN(amt) || amt === 0) return;
+      const users = getUsers();
+      users[phone].balance = Math.max(0, (users[phone].balance || 0) + amt);
+      saveUsers(users);
+      renderAll();
+    }
+
+    function deleteUser(phone) {
+      const users = getUsers();
+      delete users[phone];
+      saveUsers(users);
+      renderAll();
+    }
+
+    function updateWithdraw(id, status) {
+      const withdraws = getWithdraws();
+      const idx = withdraws.findIndex(w => w.id === id);
+      if (idx === -1) return;
+
+      const item = withdraws[idx];
+      if (item.status === "pending" && status === "rejected") {
+        const users = getUsers();
+        if (users[item.phone]) {
+          users[item.phone].balance += Number(item.amount);
+          saveUsers(users);
+        }
+      }
+      withdraws[idx].status = status;
+      saveWithdraws(withdraws);
+      renderAll();
+    }
+
+    function loadSettingsForm() {
+      const s = getSettings();
+      document.getElementById("setPayNum").value = s.paymentNumber;
+      document.getElementById("setRegBonus").value = s.regBonus;
+      document.getElementById("setRefBonus").value = s.refBonus;
+      document.getElementById("setAdReward").value = s.adReward;
+      document.getElementById("setAdLimit").value = s.dailyAdLimit;
+      document.getElementById("setAdminPass").value = s.adminPass;
+    }
+
+    function saveSettings() {
+      const updated = {
+        paymentNumber: document.getElementById("setPayNum").value.trim() || "01811228318",
+        regBonus: Number(document.getElementById("setRegBonus").value) || 500,
+        refBonus: Number(document.getElementById("setRefBonus").value) || 100,
+        adReward: Number(document.getElementById("setAdReward").value) || 25,
+        dailyAdLimit: Number(document.getElementById("setAdLimit").value) || 10,
+        adminPass: document.getElementById("setAdminPass").value.trim() || "admin123"
+      };
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(updated));
+      document.getElementById("setMsg").textContent = "সেটিংস সেভ হয়েছে!";
+      setTimeout(() => document.getElementById("setMsg").textContent = "", 2500);
+    }
+
+    function renderAll() {
+      const users = getUsers();
+      const phones = Object.keys(users);
+      const withdraws = getWithdraws();
+
+      document.getElementById("stUsers").textContent = phones.length;
+      document.getElementById("stActive").textContent = phones.filter(p => users[p].activated).length;
+      document.getElementById("stPendingWd").textContent = withdraws.filter(w => w.status === "pending").length;
+
+      // Render Users
+      const userListEl = document.getElementById("userList");
+      if (phones.length === 0) {
+        userListEl.innerHTML = "<p style='color:#94a3b8;font-size:13px;'>কোনো ইউজার নেই।</p>";
+      } else {
+        userListEl.innerHTML = phones.map(p => {
+          const u = users[p];
+          const req = u.actRequest;
+          const reqHtml = req && !u.activated
+            ? `<div style="margin-top:6px;padding:6px;background:#0f172a;border-radius:6px;color:#facc15;">
+                 অ্যাক্টিভেশন পেমেন্ট: ${req.method} | নম্বর: ${req.sender} | TrxID: <strong>${req.trx}</strong>
+               </div>`
+            : "";
+          return `
+            <div class="item-box">
+              <div class="item-top">
+                <strong>${u.phone}</strong>
+                <span style="color:#4ade80;">ব্যালেন্স: ৳ ${u.balance}</span>
+              </div>
+              <div style="color:#94a3b8;font-size:12px;">
+                স্ট্যাটাস: <strong style="color:${u.activated ? '#4ade80' : '#facc15'}">${u.activated ? 'অ্যাক্টিভেটেড' : 'পেন্ডিং'}</strong> | রেফার: ${u.referrals || 0} জন
+              </div>
+              ${reqHtml}
+              <div class="actions">
+                ${req && !u.activated ? `<button class="btn btn-green" onclick="approveActivation('${u.phone}')">পেমেন্ট অ্যাপ্রুভ</button>` : ''}
+                <button class="btn btn-amber" onclick="toggleUserStatus('${u.phone}')">${u.activated ? 'ডিঅ্যাক্টিভেট' : 'অ্যাক্টিভ করুন'}</button>
+                <button class="btn btn-green" onclick="addBalance('${u.phone}')">ব্যালেন্স +/-</button>
+                <button class="btn btn-red" onclick="deleteUser('${u.phone}')">ডিলিট</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      // Render Withdraws
+      const wdEl = document.getElementById("withdrawList");
+      if (withdraws.length === 0) {
+        wdEl.innerHTML = "<p style='color:#94a3b8;font-size:13px;'>কোনো উইথড্র রিকোয়েস্ট নেই।</p>";
+      } else {
+        wdEl.innerHTML = withdraws.map(w => `
+          <div class="item-box">
+            <div class="item-top">
+              <strong>${w.phone}</strong>
+              <strong style="color:#38bdf8;">৳ ${w.amount}</strong>
+            </div>
+            <div style="color:#cbd5e1;font-size:12px;">
+              মেথড: ${w.method} | রিসিভার: <strong>${w.number}</strong><br/>
+              সময়: ${w.time} | স্ট্যাটাস: <strong>${w.status}</strong>
+            </div>
+            ${w.status === 'pending' ? `
+              <div class="actions">
+                <button class="btn btn-green" onclick="updateWithdraw('${w.id}', 'paid')">পেইড মার্ক করুন</button>
+                <button class="btn btn-red" onclick="updateWithdraw('${w.id}', 'rejected')">বাতিল ও রিফান্ড</button>
+              </div>
+            ` : ''}
+          </div>
+        `).join("");
+      }
+    }
+  </script>
+</body>
+</html>
